@@ -2,6 +2,30 @@
 
 import { useEffect, useRef, useState } from "react";
 import { coffeechat, survey } from "@/data/coffeechat";
+import { track } from "@/lib/track";
+
+// 구글 시트로 전송 (응답은 기다리지 않음 — 화면은 바로 다음 단계로)
+function send(data) {
+  if (!coffeechat.endpoint) return;
+  try {
+    fetch(coffeechat.endpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data), keepalive: true });
+  } catch (e) {}
+}
+
+// 광고 유입 정보(UTM) — 첫 방문 때 주소창에서 읽어 저장
+function utm() {
+  const keys = ["utm_source", "utm_campaign", "utm_content"];
+  const out = {};
+  try {
+    const q = new URLSearchParams(window.location.search);
+    keys.forEach((k) => {
+      const v = q.get(k);
+      if (v) sessionStorage.setItem(k, v);
+      out[k] = v || sessionStorage.getItem(k) || "";
+    });
+  } catch (e) {}
+  return out;
+}
 
 // 커피챗 신청 — 1단계(기본 신청) → 2단계(사전 질문지, 한 화면에 한 묶음씩)
 // 시안 단계: 실제 전송 없이 화면만 넘어감 (구글시트 연동은 결정 후 연결)
@@ -65,6 +89,10 @@ export default function CoffeeChatForm({ initialStage = "apply" }) {
   const [basic, setBasic] = useState({ name: "", phone: "", slot: [], time: [] });
   const [agree, setAgree] = useState(false);
   const [ans, setAns] = useState({});
+  const [id] = useState(() => `CC${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`);
+  const [honey, setHoney] = useState("");
+  const [src, setSrc] = useState({});
+  useEffect(() => setSrc(utm()), []);
   const total = survey.steps.length;
   const top = useRef(null);
   const first = useRef(true);
@@ -80,7 +108,16 @@ export default function CoffeeChatForm({ initialStage = "apply" }) {
   if (stage === "apply") {
     const ok = basic.name && basic.phone && basic.slot.length && agree;
     return (
-      <form className={`${card} space-y-5`} onSubmit={(e) => { e.preventDefault(); if (ok) setStage("intro"); }}>
+      <form className={`${card} space-y-5`} onSubmit={(e) => {
+        e.preventDefault();
+        if (!ok) return;
+        const slotLabel = basic.slot.map((x) => coffeechat.slots.find((s) => s.id === x)?.label + " " + coffeechat.slots.find((s) => s.id === x)?.place);
+        send({ stage: "apply", id, name: basic.name, phone: basic.phone, slot: slotLabel, time: basic.time, website: honey, ...src });
+        track("coffeechat_apply", "Lead", { content_name: "커피챗 신청" });
+        setStage("intro");
+      }}>
+        {/* 스팸 방지용 숨은 칸 (사람에겐 안 보임) */}
+        <input tabIndex={-1} autoComplete="off" value={honey} onChange={(e) => setHoney(e.target.value)} name="website" className="hidden" aria-hidden="true" />
         <label className="block"><span className={`text-sm font-bold ${INK}`}>성함</span>
           <input value={basic.name} onChange={(e) => setBasic({ ...basic, name: e.target.value })} className={input} placeholder="홍길동" />
         </label>
@@ -148,7 +185,12 @@ export default function CoffeeChatForm({ initialStage = "apply" }) {
       </div>
       <div className="mt-8 flex gap-3">
         {stage > 0 && <button onClick={() => setStage(stage - 1)} className={`w-1/3 rounded-xl border border-[#D9CDB6] py-4 font-bold ${INK}`}>이전</button>}
-        <button disabled={!ok} onClick={() => setStage(stage + 1 < total ? stage + 1 : "done")} className={btn}>
+        <button disabled={!ok} onClick={() => {
+          if (stage + 1 < total) return setStage(stage + 1);
+          send({ stage: "survey", id, answers: ans });
+          track("coffeechat_survey", null, {});
+          setStage("done");
+        }} className={btn}>
           {stage + 1 < total ? "다음" : "제출하기"}
         </button>
       </div>
