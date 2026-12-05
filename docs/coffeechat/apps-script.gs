@@ -12,8 +12,8 @@ const NOTIFY_EMAIL = ""; // 비우면 시트 주인 Gmail로 발송
 
 // [신청 정보] — 홈페이지가 자동으로 채우는 칸
 const AUTO_COLS = [
-  "신청번호", "신청일시", "성함", "연락처", "가능한 날", "시간대",
-  "유입 플랫폼", "유입 광고 소재", "캠페인", "질문지 작성",
+  "신청번호", "신청일시", "성함", "연락처", "나이대", "가능한 날", "시간대",
+  "유입 플랫폼", "유입 광고 소재", "캠페인", "질문지 작성", "답변 분량(자)",
   "현재 직업", "사회생활 경력", "영업 경험", "공인중개사", "가장 큰 성과", "힘들었던 순간과 극복",
   "관심 계기", "3년 뒤 모습", "해본 것", "묻고 싶은 질문", "제가 배울 수 있는 것", "합류 상담", "알게 된 경로",
 ];
@@ -65,6 +65,17 @@ function sheet_() {
 function setup() {
   const sh = sheet_();
   const h = headers_();
+  // 새 칸이 생기면 기존 데이터를 밀어서 끼워 넣기 (데이터 보존)
+  if (sh.getLastColumn() > 0) {
+    let cur = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+    h.forEach((name, i) => {
+      if (cur.indexOf(name) === -1 && i > 0 && i < cur.length) {
+        sh.insertColumnBefore(i + 1);
+        cur.splice(i, 0, name);
+      }
+    });
+    sh.getRange(2, 1, Math.max(sh.getMaxRows() - 1, 1), sh.getMaxColumns()).clearDataValidations();
+  }
   sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight("bold").setWrap(true);
   sh.getRange(1, 1, 1, AUTO_COLS.length).setBackground("#EADFCB");
   sh.getRange(1, AUTO_COLS.length + 1, 1, h.length - AUTO_COLS.length).setBackground("#C9D1B0");
@@ -97,12 +108,13 @@ function doPost(e) {
       const set = (k, v) => (row[h.indexOf(k)] = clean(v));
       set("신청번호", d.id);
       row[h.indexOf("신청일시")] = new Date();
-      set("성함", d.name); set("연락처", d.phone);
+      set("성함", d.name); set("연락처", d.phone); set("나이대", d.age);
       set("가능한 날", d.slot); set("시간대", d.time);
       set("유입 플랫폼", d.utm_source); set("유입 광고 소재", d.utm_content); set("캠페인", d.utm_campaign);
       set("질문지 작성", "미작성"); set("연락 여부", "미연락"); set("참석 확정", "대기");
       sh.appendRow(row);
       notify_("[신규 커피챗 신청]", [
+        "나이대: " + clean(d.age),
         "희망 일정: " + clean(d.slot) + " / " + clean(d.time),
         "유입 경로: " + (clean(d.utm_source) || "직접 방문") + (d.utm_content ? " · " + clean(d.utm_content) : ""),
         "",
@@ -119,6 +131,10 @@ function doPost(e) {
         if (d.answers && d.answers[k] != null) sh.getRange(rowNum, h.indexOf(col) + 1).setValue(clean(d.answers[k]));
       });
       sh.getRange(rowNum, h.indexOf("질문지 작성") + 1).setValue("완료");
+      // 성의 판단용: 서술형 답변 글자 수 합계
+      const a = d.answers || {};
+      const len = ["best", "hard", "why", "vision", "questions", "give"].reduce((n, k) => n + String(a[k] || "").trim().length, 0);
+      sh.getRange(rowNum, h.indexOf("답변 분량(자)") + 1).setValue(len);
       // 알림 메일은 신청 1건당 1통만 (질문지 완료는 시트의 "질문지 작성" 칸에서 확인)
     }
     return ok_();

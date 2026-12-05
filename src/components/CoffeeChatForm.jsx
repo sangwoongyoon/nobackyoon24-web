@@ -86,7 +86,7 @@ function Progress({ step, total }) {
 
 export default function CoffeeChatForm({ initialStage = "apply" }) {
   const [stage, setStage] = useState(initialStage); // apply | intro | 0..n-1 | done
-  const [basic, setBasic] = useState({ name: "", phone: "", slot: [], time: [] });
+  const [basic, setBasic] = useState({ name: "", phone: "", age: "", slot: [], time: [] });
   const [agree, setAgree] = useState(false);
   const [ans, setAns] = useState({});
   const [id] = useState(() => `CC${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`);
@@ -106,13 +106,13 @@ export default function CoffeeChatForm({ initialStage = "apply" }) {
 
   // 1단계: 기본 신청
   if (stage === "apply") {
-    const ok = basic.name && basic.phone && basic.slot.length && agree;
+    const ok = basic.name && basic.phone && basic.age && basic.slot.length && agree;
     return (
       <form className={`${card} space-y-5`} onSubmit={(e) => {
         e.preventDefault();
         if (!ok) return;
         const slotLabel = basic.slot.map((x) => coffeechat.slots.find((s) => s.id === x)?.label + " " + coffeechat.slots.find((s) => s.id === x)?.place);
-        send({ stage: "apply", id, name: basic.name, phone: basic.phone, slot: slotLabel, time: basic.time, website: honey, ...src });
+        send({ stage: "apply", id, name: basic.name, phone: basic.phone, age: basic.age, slot: slotLabel, time: basic.time, website: honey, ...src });
         track("coffeechat_apply", "Lead", { content_name: "커피챗 신청" });
         setStage("intro");
       }}>
@@ -124,6 +124,14 @@ export default function CoffeeChatForm({ initialStage = "apply" }) {
         <label className="block"><span className={`text-sm font-bold ${INK}`}>연락처</span>
           <input value={basic.phone} inputMode="tel" onChange={(e) => setBasic({ ...basic, phone: e.target.value })} className={input} placeholder="010-0000-0000" />
         </label>
+        <div>
+          <p className={`text-sm font-bold ${INK}`}>나이대</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {coffeechat.ages.map((a) => (
+              <button type="button" key={a} onClick={() => setBasic({ ...basic, age: a })} className={chip(basic.age === a)}>{a}</button>
+            ))}
+          </div>
+        </div>
         <div>
           <p className={`text-sm font-bold ${INK}`}>가능한 날 (복수 선택)</p>
           <div className="mt-2 flex flex-wrap gap-2">

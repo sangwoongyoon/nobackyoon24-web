@@ -43,6 +43,7 @@ export const coffeechat = {
     { id: "weekend", label: "주말", place: "서초구 방배동", desc: "방배역 인근 카페" },
   ],
   times: ["오전", "점심", "오후", "저녁 이후"],
+  ages: ["20대", "30대 초반", "30대 후반", "40대 초반", "40대 후반"],
 
   info: [
     { label: "인원", value: "회당 1~2명" },
@@ -74,30 +75,30 @@ export const survey = {
       title: "지금의 나",
       fields: [
         { id: "job", type: "text", label: "현재 하시는 일과 업종", required: true, placeholder: "예) 수입차 딜러, 상가 중개, 취업 준비" },
-        { id: "career", type: "single", label: "사회생활 경력", options: ["1년 미만", "1~3년", "3~7년", "7년 이상"] },
-        { id: "sales", type: "multi", label: "영업 경험 (복수 선택)", options: ["개인 고객 영업", "법인 영업", "중개업", "없음"] },
-        { id: "license", type: "single", label: "공인중개사 자격", options: ["보유", "준비 중", "없음"] },
+        { id: "career", required: true, type: "single", label: "사회생활 경력", options: ["1년 미만", "1~3년", "3~7년", "7년 이상"] },
+        { id: "sales", required: true, type: "multi", label: "영업 경험 (복수 선택)", options: ["개인 고객 영업", "법인 영업", "중개업", "없음"] },
+        { id: "license", required: true, type: "single", label: "공인중개사 자격", options: ["보유", "준비 중", "없음"] },
       ],
     },
     {
       title: "경험",
       fields: [
-        { id: "best", type: "long", label: "지금까지 가장 성과를 냈던 경험을 숫자와 함께 적어주세요", required: true, placeholder: "예) 월 계약 ○건, 목표 대비 ○○% 달성, 팀 내 1등" },
+        { id: "best", type: "long", label: "지금까지 가장 성과를 냈던 경험을 숫자와 함께 적어주세요", placeholder: "예) 월 계약 ○건, 목표 대비 ○○% 달성, 팀 내 1등" },
         { id: "hard", type: "long", label: "가장 힘들었던 순간과, 그걸 어떻게 넘겼는지", placeholder: "솔직하게 적어주세요" },
       ],
     },
     {
       title: "의지",
       fields: [
-        { id: "why", type: "long", label: "빌딩중개에 관심을 갖게 된 계기는?", required: true },
-        { id: "vision", type: "long", label: "3년 뒤, 어떤 모습이고 싶으세요?", required: true },
+        { id: "why", type: "long", label: "빌딩중개에 관심을 갖게 된 계기는?" },
+        { id: "vision", type: "long", label: "3년 뒤, 어떤 모습이고 싶으세요?" },
         { id: "tried", type: "multi", label: "빌딩중개를 위해 직접 알아보거나 해본 것", options: ["유튜브", "책", "세미나", "현직자 만남", "아직 없음"] },
       ],
     },
     {
       title: "커피챗",
       fields: [
-        { id: "questions", type: "long", label: "커피챗에서 꼭 묻고 싶은 질문 3가지", required: true, placeholder: "1.\n2.\n3." },
+        { id: "questions", type: "long", label: "커피챗에서 꼭 묻고 싶은 질문", placeholder: "편하게 적어주세요" },
         { id: "give", type: "long", label: "반대로, 제가 당신에게서 배울 수 있는 게 있다면? (선택)" },
         { id: "recruit", type: "single", label: "커피챗 후 합류 상담", options: ["원해요", "대화 후 결정할게요", "아니요"] },
         { id: "source", type: "single", label: "저를 어디서 알게 되셨나요?", options: ["인스타", "유튜브", "스레드", "블로그", "지인", "기타"] },
