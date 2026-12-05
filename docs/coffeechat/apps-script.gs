@@ -119,12 +119,7 @@ function doPost(e) {
         if (d.answers && d.answers[k] != null) sh.getRange(rowNum, h.indexOf(col) + 1).setValue(clean(d.answers[k]));
       });
       sh.getRange(rowNum, h.indexOf("질문지 작성") + 1).setValue("완료");
-      const a = d.answers || {};
-      notify_("[커피챗 질문지 작성 완료]", [
-        "현재 직업: " + clean(a.job),
-        "합류 상담: " + (clean(a.recruit) || "-"),
-        "궁금한 점: " + clean(a.questions).slice(0, 120),
-      ]);
+      // 알림 메일은 신청 1건당 1통만 (질문지 완료는 시트의 "질문지 작성" 칸에서 확인)
     }
     return ok_();
   } finally {
