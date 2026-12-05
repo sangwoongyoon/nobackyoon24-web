@@ -1,8 +1,9 @@
 /**
  * 노빠꾸 빌딩 커피챗 — 신청 접수 (구글 시트 + Gmail 알림)
  *
- * 설치: 구글 시트 → 확장 프로그램 → Apps Script → 이 코드 전체 붙여넣기 → 저장
+ * 설치: https://script.google.com/create → 이 코드 전체 붙여넣기 → 저장
  *       → 상단에서 setup 함수 선택 후 ▶ 실행 (최초 1회, 권한 허용)
+ *         → 구글 드라이브에 '노빠꾸 빌딩 커피챗 신청자' 시트가 자동 생성됨 (실행 로그에 주소 표시)
  *       → 배포 → 새 배포 → 웹 앱 (실행: 나 / 액세스: 모든 사용자) → URL 복사
  */
 
@@ -38,9 +39,26 @@ const SURVEY_MAP = {
 
 function headers_() { return AUTO_COLS.concat(Object.keys(MANAGE_COLS)); }
 
+// 시트 찾기: 저장된 시트 → (없으면) 새로 만들기
+function ss_() {
+  const props = PropertiesService.getScriptProperties();
+  const saved = props.getProperty("SHEET_ID");
+  if (saved) return SpreadsheetApp.openById(saved);
+  const bound = SpreadsheetApp.getActiveSpreadsheet && SpreadsheetApp.getActiveSpreadsheet();
+  const ss = bound || SpreadsheetApp.create("노빠꾸 빌딩 커피챗 신청자");
+  props.setProperty("SHEET_ID", ss.getId());
+  return ss;
+}
+
 function sheet_() {
-  const ss = SpreadsheetApp.getActive();
-  return ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  const ss = ss_();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    const def = ss.getSheetByName("시트1") || ss.getSheetByName("Sheet1");
+    if (def && ss.getSheets().length > 1) ss.deleteSheet(def);
+  }
+  return sh;
 }
 
 /** 최초 1회 실행: 제목줄·드롭다운·서식 세팅 */
@@ -60,6 +78,7 @@ function setup() {
   });
   const dateCol = h.indexOf("커피챗 진행일") + 1;
   sh.getRange(2, dateCol, 1000, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireDate().build());
+  Logger.log("✅ 시트 준비 완료: " + ss_().getUrl());
 }
 
 function doPost(e) {
@@ -115,7 +134,7 @@ function doPost(e) {
 
 function notify_(title, lines) {
   const to = NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
-  const url = SpreadsheetApp.getActive().getUrl();
+  const url = ss_().getUrl();
   MailApp.sendEmail(to, title, lines.concat(["", "시트 열기: " + url]).join("\n"));
 }
 
