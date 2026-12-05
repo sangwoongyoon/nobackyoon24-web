@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { site, navItems, navHighlight } from "@/data/site";
+import { site, navItems, navHighlight, navCta } from "@/data/site";
 
 const isActive = (pathname, href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -136,8 +136,8 @@ export default function Header() {
           )}
           <div className="ml-2 flex items-center gap-2">
             <HighlightButton />
-            <Link href="/contact" className="whitespace-nowrap rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-light">
-              빌딩 문의
+            <Link href={navCta.href} className="whitespace-nowrap rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-light">
+              {navCta.label}
             </Link>
           </div>
         </nav>
@@ -206,6 +206,13 @@ export default function Header() {
                 </Link>
               )
             )}
+            <Link
+              href={navCta.href}
+              onClick={closeAll}
+              className="mt-2 rounded-lg bg-brand px-4 py-3 text-center text-base font-bold text-white"
+            >
+              {navCta.label}
+            </Link>
           </div>
         </nav>
       )}

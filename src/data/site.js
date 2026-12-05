@@ -40,6 +40,7 @@ export const site = {
     email: "swyoon@wonbuilding.com",
     kakaoOpenChatUrl: "https://open.kakao.com/o/sHaLb7fi", // 카카오톡 오픈채팅
     naverBlogUrl: "https://blog.naver.com/ysw9000102",     // 네이버 블로그
+    youtubeUrl: "https://www.youtube.com/channel/UCAjwweEKCmBns9sMXUnlMIA", // 노빠꾸 윤상웅 유튜브
     // 문의 폼 자동 전송용 Web3Forms 액세스 키 (web3forms.com 에서 무료 발급)
     formKey: "2e23cc9f-3f07-44cc-b139-d1ddd1de9120",
   },
@@ -132,14 +133,22 @@ export const navItems = [
       { label: "부동산뉴스", href: "/news", desc: "꼭 알아야 할 시장 뉴스" },
     ],
   },
-  { label: "문의", href: "/contact" },
-  { label: "입사지원", href: "/careers" },
+  {
+    label: "입사지원",
+    children: [
+      { label: "입사지원", href: "/careers", desc: "원빌딩 합류 안내·지원" },
+      { label: "커피챗", href: "/coffeechat", desc: "현직자와 커피 한잔, 편하게 물어보세요" },
+    ],
+  },
 ];
+
+// ---- 상단 오른쪽 상담 버튼 ----
+export const navCta = { label: "상담 신청", href: "/contact" };
 
 // ---- 한시적 강조 버튼 (메뉴 옆 골드 버튼) ----
 //  세미나 끝나면 show: false 로 바꾸면 사라집니다.
 export const navHighlight = {
-  show: true,
+  show: false, // 커피챗은 '입사지원' 메뉴 안으로 이동
   label: "커피챗",
   badge: "신청",
   href: "/coffeechat",

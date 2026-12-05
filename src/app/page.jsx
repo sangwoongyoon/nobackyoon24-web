@@ -35,11 +35,12 @@ export default function HomePage() {
 
       {/* ===================== 바로가기 (리틀리 대체) ===================== */}
       <section className="border-b border-black/5 bg-white">
-        <div className="container-x grid grid-cols-1 gap-3 py-6 sm:grid-cols-3">
+        <div className="container-x grid grid-cols-2 gap-3 py-6 sm:grid-cols-4">
           {[
             { label: "매입·매각 상담", sub: "카카오톡 1:1", href: site.contact.kakaoOpenChatUrl, ext: true },
             { label: "매수·매도 프로젝트", sub: "중개 사례", href: "/projects" },
             { label: "네이버 블로그", sub: "부동산 투자의 모든 것", href: site.contact.naverBlogUrl, ext: true },
+            { label: "유튜브", sub: "노빠꾸 윤상웅", href: site.contact.youtubeUrl, ext: true },
           ].map((q) => (
             <a
               key={q.label}
