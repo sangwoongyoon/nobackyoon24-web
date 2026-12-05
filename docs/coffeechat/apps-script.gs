@@ -110,6 +110,7 @@ function doPost(e) {
       row[h.indexOf("신청일시")] = new Date();
       set("성함", d.name); set("연락처", d.phone); set("나이대", d.age);
       set("가능한 날", d.slot); set("시간대", d.time);
+      if (d.job) set("현재 직업", d.job); // 메타 신청서에서 받은 직업
       set("유입 플랫폼", d.utm_source); set("유입 광고 소재", d.utm_content); set("캠페인", d.utm_campaign);
       set("질문지 작성", "미작성"); set("연락 여부", "미연락"); set("참석 확정", "대기");
       sh.appendRow(row);
