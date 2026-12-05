@@ -25,34 +25,32 @@ function Head({ en, title }) {
 export default function CoffeeChatPage() {
   return (
     <div className={IVORY}>
-      {/* HERO */}
-      <section className="pb-12 pt-10 sm:pb-20 sm:pt-16">
-        <div className="container-x grid items-center gap-8 lg:grid-cols-2">
-          <div>
-            <p className="text-xs font-bold tracking-[0.2em] text-[#5E6B3A]">{c.hero.eyebrow}</p>
-            <h1 className={`mt-4 text-[34px] font-extrabold leading-[1.25] sm:text-5xl ${INK}`}>
-              {c.hero.title.map((t) => (
-                <span key={t} className="block">{t}</span>
-              ))}
-            </h1>
-            <p className={`mt-5 text-lg leading-relaxed ${SUB}`}>{c.hero.sub}</p>
-            <div className="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
-              {["☕ 회당 1~2명", "🕒 30~40분", "📍 신사동 · 방배동"].map((t) => (
-                <span key={t} className={`rounded-full border border-[#D9CDB6] bg-white/70 px-3.5 py-1.5 ${INK}`}>{t}</span>
-              ))}
-            </div>
-            <a href="#apply" className="mt-8 inline-flex w-full items-center justify-center rounded-xl bg-[#5E6B3A] px-8 py-4 text-base font-extrabold text-white sm:w-auto">
-              커피챗 신청하기
-            </a>
+      {/* HERO — 사진 없이 타이포 중심 (카페 사진 촬영 후 교체 예정) */}
+      <section className="relative overflow-hidden pb-14 pt-12 sm:pb-24 sm:pt-20">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#FFF8E8] blur-2xl sm:h-[28rem] sm:w-[28rem]" />
+        <svg aria-hidden="true" viewBox="0 0 120 120" fill="none" stroke="#5E6B3A" strokeWidth="2.4" strokeLinecap="round"
+          className="pointer-events-none absolute -bottom-6 right-2 h-40 w-40 opacity-25 sm:right-16 sm:h-72 sm:w-72 sm:opacity-40">
+          <path d="M24 52h58v18c0 16-13 28-29 28S24 86 24 70V52z" />
+          <path d="M82 58h6c7 0 11 5 11 11s-4 11-11 11h-8" />
+          <path d="M14 106h80" />
+          <path d="M42 40c-4-6 4-10 0-16M54 40c-4-6 4-10 0-16M66 40c-4-6 4-10 0-16" />
+        </svg>
+        <div className="container-x relative max-w-3xl">
+          <p className="text-xs font-bold tracking-[0.2em] text-[#5E6B3A]">{c.hero.eyebrow}</p>
+          <h1 className={`mt-5 [word-break:keep-all] text-[38px] font-extrabold leading-[1.22] sm:text-6xl ${INK}`}>
+            {c.hero.title.map((t) => (
+              <span key={t} className="block">{t}</span>
+            ))}
+          </h1>
+          <p className={`mt-6 max-w-xl [word-break:keep-all] text-lg leading-relaxed ${SUB}`}>{c.hero.sub}</p>
+          <div className="mt-7 flex flex-wrap gap-2 text-sm font-semibold">
+            {["☕ 회당 1~2명", "🕒 30~40분", "📍 신사동 · 방배동", "무료"].map((t) => (
+              <span key={t} className={`rounded-full border border-[#D9CDB6] bg-white/70 px-3.5 py-1.5 ${INK}`}>{t}</span>
+            ))}
           </div>
-          {/* 카페 사진 자리 (촬영 후 교체) */}
-          <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-gradient-to-br from-[#E9DFC9] via-[#DCCFB2] to-[#B9B08A]">
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-[#5E5340]">
-              <span className="text-5xl">☕</span>
-              <p className="mt-3 text-sm font-semibold">카페에서 대화하는 실제 사진</p>
-              <p className="text-xs opacity-70">(촬영 후 교체)</p>
-            </div>
-          </div>
+          <a href="#apply" className="mt-9 inline-flex w-full items-center justify-center rounded-xl bg-[#5E6B3A] px-10 py-4 text-base font-extrabold text-white transition hover:bg-[#4B5630] sm:w-auto">
+            커피챗 신청하기
+          </a>
         </div>
       </section>
 

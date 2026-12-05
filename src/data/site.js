@@ -140,7 +140,7 @@ export const navItems = [
 //  세미나 끝나면 show: false 로 바꾸면 사라집니다.
 export const navHighlight = {
   show: true,
-  label: "채용세미나 2기",
-  badge: "모집중",
-  href: "/seminar",
+  label: "커피챗",
+  badge: "신청",
+  href: "/coffeechat",
 };
