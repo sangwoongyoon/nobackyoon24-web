@@ -5,7 +5,7 @@ export const coffeechat = {
   name: "노빠꾸 빌딩 커피챗",
   status: "open", // open | paused
   // 구글 Apps Script 웹 앱 주소 (docs/coffeechat/apps-script.gs 배포 후 붙여넣기). 비어 있으면 전송 안 함
-  endpoint: "",
+  endpoint: "https://script.google.com/macros/s/AKfycbxGCnGX0zyH_PiLsWvG9HO45kkMzTdOIokPrnWmOxDknJvF_6wnRaZDE8oeKPMob2Vx/exec",
 
   hero: {
     eyebrow: "NOBACK BUILDING COFFEE CHAT",
