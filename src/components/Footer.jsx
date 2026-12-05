@@ -42,6 +42,7 @@ export default function Footer() {
           <p className="mt-1">
             사업자등록번호 {L.businessNo}
             {"  |  "}개업공인중개사 {L.brokerName}
+            {"  |  "}소속공인중개사 {L.agentName}
           </p>
           <p className="mt-4 text-white/40">
             © {new Date().getFullYear()} {site.companyName}. All rights reserved.

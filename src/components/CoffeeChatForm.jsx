@@ -147,7 +147,7 @@ export default function CoffeeChatForm({ initialStage = "apply" }) {
         </div>
         <label className={`flex items-start gap-3 text-sm ${SUB}`}>
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#5E6B3A]" />
-          <span>[필수] 커피챗 진행을 위한 개인정보 수집·이용에 동의합니다. <a href="/privacy" target="_blank" className="underline">자세히</a></span>
+          <span>[필수] 커피챗 진행을 위한 개인정보(성함·연락처·나이대·직업 및 답변 내용) 수집·이용에 동의합니다. 수집일로부터 1년 보관 후 파기합니다. <a href="/privacy" target="_blank" className="underline">자세히</a></span>
         </label>
         <button type="submit" disabled={!ok} className={btn}>커피챗 신청하기</button>
       </form>
