@@ -19,6 +19,7 @@ export default function Analytics() {
   const first = useRef(true);
 
   // 페이지 이동 시 Meta PageView (첫 로드는 기본 코드에서 전송)
+  // ※ 픽셀의 자동 히스토리 감지는 끔(disablePushState) — 안 그러면 첫 방문 PageView가 2번 잡힘
   useEffect(() => {
     if (first.current) {
       first.current = false;
@@ -53,7 +54,7 @@ export default function Analytics() {
 
       {/* Meta 픽셀 */}
       <Script id="meta-pixel" strategy="afterInteractive">
-        {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}');fbq('track','PageView');`}
+        {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq.disablePushState=true;fbq('init','${META_PIXEL_ID}');fbq('track','PageView');`}
       </Script>
       <noscript>
         <img height="1" width="1" style={{ display: "none" }} alt="" src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`} />
