@@ -14,7 +14,7 @@ const NOTIFY_EMAIL = ""; // 비우면 시트 주인 Gmail로 발송
 const AUTO_COLS = [
   "신청번호", "신청일시", "성함", "연락처", "나이대", "가능한 날", "시간대",
   "유입 플랫폼", "유입 광고 소재", "캠페인", "질문지 작성", "답변 분량(자)",
-  "현재 직업", "사회생활 경력", "영업 경험", "공인중개사", "가장 큰 성과", "힘들었던 순간과 극복",
+  "현재 직업", "사회생활 경력", "영업 경험", "공인중개사", "관심도", "질문지 링크", "가장 큰 성과", "힘들었던 순간과 극복",
   "관심 계기", "3년 뒤 모습", "해본 것", "묻고 싶은 질문", "제가 배울 수 있는 것", "합류 상담", "알게 된 경로",
 ];
 // [관리] — 대표님이 직접 채우는 칸 (드롭다운 포함)
@@ -30,6 +30,7 @@ const MANAGE_COLS = {
   "배정 팀": null,
   "비고": null,
 };
+const SURVEY_URL = "https://nobackyoon24.com/coffeechat/survey?id="; // 만날 분께 보낼 질문지
 const SURVEY_MAP = {
   job: "현재 직업", career: "사회생활 경력", sales: "영업 경험", license: "공인중개사",
   best: "가장 큰 성과", hard: "힘들었던 순간과 극복", why: "관심 계기", vision: "3년 뒤 모습",
@@ -85,10 +86,10 @@ function setup() {
     if (!opts) return;
     const col = h.indexOf(name) + 1;
     const rule = SpreadsheetApp.newDataValidation().requireValueInList(opts, true).setAllowInvalid(false).build();
-    sh.getRange(2, col, 1000, 1).setDataValidation(rule);
+    sh.getRange(2, col, sh.getMaxRows() - 1, 1).setDataValidation(rule);
   });
   const dateCol = h.indexOf("커피챗 진행일") + 1;
-  sh.getRange(2, dateCol, 1000, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireDate().build());
+  sh.getRange(2, dateCol, sh.getMaxRows() - 1, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireDate().build());
   Logger.log("✅ 시트 준비 완료: " + ss_().getUrl());
 }
 
@@ -106,17 +107,20 @@ function doPost(e) {
       if (!d.name || !d.phone) return ok_();
       const row = h.map(() => "");
       const set = (k, v) => (row[h.indexOf(k)] = clean(v));
-      set("신청번호", d.id);
+      const id = /^CC[A-Z0-9]{6,20}$/.test(d.id || "") ? d.id
+        : "CC" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(); // 메타 신청서는 여기서 번호 발급
+      set("신청번호", id); set("질문지 링크", SURVEY_URL + id);
       row[h.indexOf("신청일시")] = new Date();
       set("성함", d.name); set("연락처", d.phone); set("나이대", d.age);
       set("가능한 날", d.slot); set("시간대", d.time);
-      if (d.job) set("현재 직업", d.job); // 메타 신청서에서 받은 직업
+      set("현재 직업", d.job); set("공인중개사", d.license); set("관심도", d.interest);
       set("유입 플랫폼", d.utm_source); set("유입 광고 소재", d.utm_content); set("캠페인", d.utm_campaign);
       set("질문지 작성", "미작성"); set("연락 여부", "미연락"); set("참석 확정", "대기");
       sh.appendRow(row);
       notify_("[신규 커피챗 신청]", [
-        "나이대: " + clean(d.age),
-        "희망 일정: " + clean(d.slot) + " / " + clean(d.time),
+        "공인중개사: " + clean(d.license),
+        "하는 일: " + clean(d.job),
+        "관심도: " + clean(d.interest),
         "유입 경로: " + (clean(d.utm_source) || "직접 방문") + (d.utm_content ? " · " + clean(d.utm_content) : ""),
         "",
         "※ 성함·연락처는 시트에서 확인하세요.",
